@@ -1,0 +1,117 @@
+version: '3.4'
+
+services:
+
+  seq:
+    image: datalust/seq:latest
+
+  sqldata:
+    image: mcr.microsoft.com/mssql/server:2019-latest 
+
+  nosqldata:
+    image: mongo
+
+  basketdata:
+    image: redis:alpine
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+
+  identity-api:
+    image: mahmudulkabir/identity-api:v1
+    depends_on:
+      - sqldata
+
+  basket-api:
+    image: mahmudulkabir/basket-api:v1
+    depends_on:
+      - basketdata
+      - identity-api
+      - rabbitmq
+
+  catalog-api:
+    image: mahmudulkabir/catalog-api:v1
+    depends_on:
+      - sqldata
+      - rabbitmq
+
+  ordering-api:
+    image: mahmudulkabir/ordering-api:v1
+    depends_on:
+      - sqldata
+      - rabbitmq
+
+  ordering-backgroundtasks:
+    image: mahmudulkabir/ordering-background-tasks:v1
+    depends_on:
+      - sqldata
+      - rabbitmq
+
+  payment-api:
+    image: mahmudulkabir/payment-api:v1
+    depends_on:
+      - rabbitmq
+
+  webhooks-api:
+    image: mahmudulkabir/webhooks-api:v1
+    depends_on:
+      - sqldata
+
+  mobileshoppingapigw:
+    image: envoyproxy/envoy:v1.11.1
+
+  mobileshoppingagg:
+    image: mahmudulkabir/gateway-mobile-api:v1
+    depends_on:
+      - nosqldata
+      - sqldata
+      - identity-api
+      - rabbitmq
+      - ordering-api
+      - catalog-api
+      - basket-api
+
+  webshoppingagg:
+    image: mahmudulkabir/gateway-web-api:v1
+    depends_on:
+      - nosqldata
+      - sqldata
+      - identity-api
+      - rabbitmq
+      - ordering-api
+      - catalog-api
+      - basket-api
+
+  ordering-signalrhub:
+    image: mahmudulkabir/ordering-singalrhub:v1
+    depends_on:
+      - nosqldata
+      - sqldata
+      - identity-api
+      - rabbitmq
+      - ordering-api
+      - catalog-api
+      - basket-api
+
+  webstatus:
+    image: mahmudulkabir/web-status:v1
+
+  webspa:
+    image: mahmudulkabir/web-spa:v1
+    depends_on:
+      - webshoppingagg
+      - webshoppingapigw
+
+  webmvc:
+    image: mahmudulkabir/web-mvc:v1
+    depends_on:
+      - webshoppingagg
+      - webshoppingapigw
+
+  webhooks-client:
+    image: mahmudulkabir/webhooks-client:v1
+    depends_on:
+      - webhooks-api
+
+  webshoppingapigw:
+    image: envoyproxy/envoy:v1.11.1
