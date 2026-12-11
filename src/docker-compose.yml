@@ -33,7 +33,10 @@ services:
       - rabbitmq
 
   catalog-api:
-    image: mahmudulkabir/catalog-api:v1
+    image: ${REGISTRY:-eshop}/catalog.api:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Catalog/Catalog.API/Dockerfile
     depends_on:
       - sqldata
       - rabbitmq
