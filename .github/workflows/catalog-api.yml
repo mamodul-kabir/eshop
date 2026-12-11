@@ -9,7 +9,7 @@ on:
 
     paths:
     - src/BuildingBlocks/**
-    - src/Services/Basket/**
+    - src/Services/Catalog/**
     - .github/workflows/catalog-api.yml
   
   pull_request:
@@ -18,11 +18,11 @@ on:
 
     paths:
     - src/BuildingBlocks/**
-    - src/Services/Basket/**
+    - src/Services/Catalog/**
     - .github/workflows/catalog-api.yml
 env:
   SERVICE: catalog-api
-  IMAGE: basket.api
+  IMAGE: catalog.api
 
 jobs:
   BuildLinux:

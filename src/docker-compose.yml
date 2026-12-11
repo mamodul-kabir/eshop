@@ -18,7 +18,10 @@ services:
     image: rabbitmq:3-management-alpine
 
   identity-api:
-    image: mahmudulkabir/identity-api:v1
+    image: ${REGISTRY:-eshop}/identity.api:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Identity/Identity.API/Dockerfile
     depends_on:
       - sqldata
 
@@ -42,24 +45,36 @@ services:
       - rabbitmq
 
   ordering-api:
-    image: mahmudulkabir/ordering-api:v1
+    image: ${REGISTRY:-eshop}/ordering.api:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Ordering/Ordering.API/Dockerfile
     depends_on:
       - sqldata
       - rabbitmq
 
   ordering-backgroundtasks:
-    image: mahmudulkabir/ordering-background-tasks:v1
+    image: ${REGISTRY:-eshop}/ordering.backgroundtasks:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Ordering/Ordering.BackgroundTasks/Dockerfile
     depends_on:
       - sqldata
       - rabbitmq
 
   payment-api:
-    image: mahmudulkabir/payment-api:v1
+    image: ${REGISTRY:-eshop}/payment.api:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Payment/Payment.API/Dockerfile
     depends_on:
       - rabbitmq
 
   webhooks-api:
-    image: mahmudulkabir/webhooks-api:v1
+    image: ${REGISTRY:-eshop}/webhooks.api:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Webhooks/Webhooks.API/Dockerfile
     depends_on:
       - sqldata
 
@@ -67,7 +82,10 @@ services:
     image: envoyproxy/envoy:v1.11.1
 
   mobileshoppingagg:
-    image: mahmudulkabir/gateway-mobile-api:v1
+    image: ${REGISTRY:-eshop}/mobileshoppingagg:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: ApiGateways/Mobile.Bff.Shopping/aggregator/Dockerfile
     depends_on:
       - nosqldata
       - sqldata
@@ -78,7 +96,10 @@ services:
       - basket-api
 
   webshoppingagg:
-    image: mahmudulkabir/gateway-web-api:v1
+    image: ${REGISTRY:-eshop}/webshoppingagg:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: ApiGateways/Web.Bff.Shopping/aggregator/Dockerfile
     depends_on:
       - nosqldata
       - sqldata
@@ -89,7 +110,10 @@ services:
       - basket-api
 
   ordering-signalrhub:
-    image: mahmudulkabir/ordering-singalrhub:v1
+    image: ${REGISTRY:-eshop}/ordering.signalrhub:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Ordering/Ordering.SignalrHub/Dockerfile
     depends_on:
       - nosqldata
       - sqldata
@@ -100,22 +124,34 @@ services:
       - basket-api
 
   webstatus:
-    image: mahmudulkabir/web-status:v1
+    image: ${REGISTRY:-eshop}/webstatus:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Web/WebStatus/Dockerfile
 
   webspa:
-    image: mahmudulkabir/web-spa:v1
+    image: ${REGISTRY:-eshop}/webspa:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Web/WebSPA/Dockerfile
     depends_on:
       - webshoppingagg
       - webshoppingapigw
 
   webmvc:
-    image: mahmudulkabir/web-mvc:v1
+    image: ${REGISTRY:-eshop}/webmvc:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Web/WebMVC/Dockerfile
     depends_on:
       - webshoppingagg
       - webshoppingapigw
 
   webhooks-client:
-    image: mahmudulkabir/webhooks-client:v1
+    image: ${REGISTRY:-eshop}/webhooks.client:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Web/WebhookClient/Dockerfile
     depends_on:
       - webhooks-api
 
