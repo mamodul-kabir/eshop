@@ -23,7 +23,10 @@ services:
       - sqldata
 
   basket-api:
-    image: mahmudulkabir/basket-api:v1
+    image: ${REGISTRY:-eshop}/basket.api:${PLATFORM:-linux}-${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Services/Basket/Basket.API/Dockerfile
     depends_on:
       - basketdata
       - identity-api
